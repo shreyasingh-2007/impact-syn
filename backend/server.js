@@ -1,18 +1,37 @@
 // server.js
+
 const express = require('express');
 const mongoose = require('mongoose');
 const cors = require('cors');
 
 const app = express();
+
 app.use(cors());
 app.use(express.json());
 
-// Connect to MongoDB
+
+// MongoDB Connection
 mongoose.connect("mongodb+srv://impactadmin:Impact123@cluster0.8xdmkj7.mongodb.net/impactsync?retryWrites=true&w=majority")
-.then(() => console.log("MongoDB Atlas Connected"))
+.then(async () => {
+  console.log("MongoDB Atlas Connected");
+
+  // Insert sample project if empty
+  const count = await Project.countDocuments();
+  if (count === 0) {
+    await Project.create({
+      title: "Frontend Intern",
+      company: "StartupX",
+      stipend: 5000,
+      description: "Work on React based projects"
+    });
+    console.log("Sample project added!");
+  }
+
+})
 .catch(err => console.log(err));
 
-// Project schema & model
+
+// Project Schema
 const projectSchema = new mongoose.Schema({
   title: String,
   company: String,
@@ -22,7 +41,14 @@ const projectSchema = new mongoose.Schema({
 
 const Project = mongoose.model('Project', projectSchema);
 
-// API route to get all projects
+
+// Root Route (to avoid Not Found error)
+app.get('/', (req, res) => {
+  res.send("ImpactSync Backend Running 🚀");
+});
+
+
+// API Route
 app.get('/projects', async (req, res) => {
   try {
     const projects = await Project.find();
@@ -32,22 +58,8 @@ app.get('/projects', async (req, res) => {
   }
 });
 
-// Insert a sample project if collection is empty
-async function addSampleProject() {
-  const count = await Project.countDocuments();
-  if(count === 0) {
-    await Project.create({
-      title: "Frontend Intern",
-      company: "StartupX",
-      stipend: 5000,
-      description: "Work on React based projects"
-    });
-    console.log("Sample project added!");
-  }
-}
-addSampleProject();
 
-// Start server
+// Start Server
 const PORT = process.env.PORT || 3000;
 
 app.listen(PORT, () => {

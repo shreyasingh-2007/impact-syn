@@ -8,9 +8,9 @@ app.use(cors());
 app.use(express.json());
 
 // Connect to MongoDB
-mongoose.connect('mongodb://127.0.0.1:27017/amazon')
-  .then(() => console.log("MongoDB connected"))
-  .catch(err => console.log(err));
+mongoose.connect("mongodb+srv://impactadmin:Impact123@cluster0.8xdmkj7.mongodb.net/impactsync?retryWrites=true&w=majority")
+.then(() => console.log("MongoDB Atlas Connected"))
+.catch(err => console.log(err));
 
 // Project schema & model
 const projectSchema = new mongoose.Schema({
@@ -48,4 +48,8 @@ async function addSampleProject() {
 addSampleProject();
 
 // Start server
-app.listen(3000, () => console.log("Server started on port 3000"));
+const PORT = process.env.PORT || 3000;
+
+app.listen(PORT, () => {
+  console.log("Server running on port " + PORT);
+});
